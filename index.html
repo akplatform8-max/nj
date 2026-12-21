@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>N.J.spin — লাইভ উইনার হুইল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0e0b09;
+      --bg-radial: #231910;
+      --gold-light: #f6d591;
+      --gold-mid: #c99749;
+      --gold-dark: #7a5422;
+      --card-bg: rgba(24, 19, 15, 0.85);
+      --text-main: #ffffff;
+      --text-muted: #b5a795;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at 50% 45%, var(--bg-radial) 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 16px 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2b2117, #140f0b);
+      border: 1.5px solid var(--gold-mid);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--gold-light);
+      box-shadow: 0 0 12px rgba(201, 151, 73, 0.25);
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #fff;
+    }
+
+    .badge-live {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-light);
+      text-align: right;
+      line-height: 1.25;
+      opacity: 0.9;
+    }
+
+    .winner-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(35, 27, 20, 0.9) 0%, rgba(16, 13, 10, 0.95) 100%);
+      border: 1.5px solid var(--gold-mid);
+      border-radius: 18px;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(201, 151, 73, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .winner-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .winner-label {
+      font-size: 16px;
+      color: #e6d8c3;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .winner-name {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--gold-light);
+      text-shadow: 0 2px 14px rgba(246, 213, 145, 0.35);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .winner-name.pop {
+      animation: winnerPop 0.6s ease;
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      60% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .winner-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0;
+    }
+
+    .wheel-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 151, 73, 0.2);
+      box-shadow: 0 0 40px rgba(201, 151, 73, 0.28);
+      pointer-events: none;
+    }
+
+    .wheel-rim {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 8px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark), var(--gold-light), var(--gold-mid));
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.8), 0 0 18px rgba(201, 151, 73, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .wheel-inner-border {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #14100d;
+      padding: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+      transition: transform 5.5s cubic-bezier(0.12, 0.85, 0.14, 1);
+    }
+
+    .pointer {
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-left: 26px solid #fff6e0;
+      filter: drop-shadow(0 0 8px rgba(246, 213, 145, 0.8));
+      z-index: 10;
+    }
+
+    .spin-btn {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3a2b1a 0%, #110c08 85%);
+      border: 4px solid var(--gold-light);
+      box-shadow:
+        0 0 0 3px #140f0b,
+        0 0 0 5px var(--gold-mid),
+        0 6px 20px rgba(0, 0, 0, 0.85),
+        inset 0 0 12px rgba(246, 213, 145, 0.25);
+      color: var(--gold-light);
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      z-index: 12;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: scale(1.04);
+      filter: brightness(1.12);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .spin-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.4) brightness(0.75);
+    }
+
+    .spin-btn .hand-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: #f0e4d2;
+      text-align: center;
+      min-height: 24px;
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1.2px solid rgba(201, 151, 73, 0.55);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .stat-icon {
+      font-size: 18px;
+      color: var(--gold-light);
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .empty-notice {
+      font-size: 13px;
+      color: #f6d591;
+      background: rgba(201, 151, 73, 0.12);
+      border: 1px dashed rgba(201, 151, 73, 0.45);
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-logo">NJ</div>
+        <div class="brand-name">N.J.spin</div>
+      </div>
+      <div class="badge-live">
+        LIVE WINNER<br>WHEEL
+      </div>
+    </div>
+
+    <div class="winner-card">
+      <div class="winner-label">আজকের বিজয়ী</div>
+      <div class="winner-name" id="winnerDisplay">—</div>
+      <div class="winner-sub">সর্বশেষ স্পিনের ফলাফল</div>
+    </div>
+
+    <div class="wheel-wrapper">
+      <div class="wheel-glow"></div>
+      <div class="pointer"></div>
+      <div class="wheel-rim">
+        <div class="wheel-inner-border">
+          <canvas id="wheelCanvas" width="700" height="700"></canvas>
+        </div>
+      </div>
+      <button class="spin-btn" id="spinBtn" disabled>
+        <span class="hand-icon">👆</span>
+        <span>চাপ দিন</span>
+      </button>
+    </div>
+
+    <div class="status-text" id="statusText">ডাটাবেসের সাথে যুক্ত হচ্ছে...</div>
+    <div class="empty-notice" id="emptyNotice">
+      এখনো কোনো নাম যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে নাম যোগ করুন।
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-icon">🕒</div>
+        <div class="stat-value" id="cooldownDisplay">অপেক্ষমাণ</div>
+        <div class="stat-label">স্পিন ব্যবধান</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-value" id="spinsTodayDisplay">0/20</div>
+        <div class="stat-label">আজকের স্পিন</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value" id="participantsDisplay">0</div>
+        <div class="stat-label">অংশগ্রহণকারী</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_BASE_URL = "https://spen26-275f7-default-rtdb.firebaseio.com/nj_spin";
+
+    const SLICE_COLORS = [
+      '#1cc3ea', '#088199', '#11a67e', '#266cf0', '#8435e3', '#c71fa3', '#f73d72'
+    ];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const winnerDisplay = document.getElementById('winnerDisplay');
+    const statusText = document.getElementById('statusText');
+    const emptyNotice = document.getElementById('emptyNotice');
+    const cooldownDisplay = document.getElementById('cooldownDisplay');
+    const spinsTodayDisplay = document.getElementById('spinsTodayDisplay');
+    const participantsDisplay = document.getElementById('participantsDisplay');
+
+    let state = {
+      names: [],
+      presetWinner: '',
+      cooldownMins: 0,
+      dailyLimit: 20,
+      lastSpinTs: 0,
+      todayCount: 0,
+      todayDate: '',
+      lastWinner: ''
+    };
+
+    let currentRotation = 0;
+    let isSpinning = false;
+    let countdownTimer = null;
+
+    function getTodayString() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getNames() {
+      if (Array.isArray(state.names)) {
+        return state.names.filter(n => n && String(n).trim() !== '').map(n => String(n).trim());
+      }
+      if (state.names && typeof state.names === 'object') {
+        return Object.values(state.names).filter(n => n && String(n).trim() !== '').map(n => String(n).trim());
+      }
+      return [];
+    }
+
+    function getCooldownMs() {
+      const mins = parseFloat(state.cooldownMins || 0);
+      return isNaN(mins) || mins < 0 ? 0 : mins * 60 * 1000;
+    }
+
+    function getDailyLimit() {
+      const limit = parseInt(state.dailyLimit || 20, 10);
+      return isNaN(limit) || limit <= 0 ? 20 : limit;
+    }
+
+    function getTodayCount() {
+      const today = getTodayString();
+      if (state.todayDate !== today) return 0;
+      return parseInt(state.todayCount || 0, 10) || 0;
+    }
+
+    function formatRemainingTime(ms) {
+      const totalSeconds = Math.ceil(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      if (days > 0) return `${days}দিন ${hours}ঘ`;
+      if (hours > 0) return `${hours}ঘ ${mins}মি`;
+      if (mins > 0) return `${mins}:${secs.toString().padStart(2, '0')}`;
+      return `${secs} সে.`;
+    }
+
+    function getDynamicFontSize(count) {
+      if (count <= 7) return 28;
+      if (count <= 10) return 24;
+      if (count <= 14) return 20;
+      if (count <= 20) return 16;
+      if (count <= 28) return 13;
+      return 11;
+    }
+
+    function getMaxLabelLength(count) {
+      if (count <= 10) return 14;
+      if (count <= 16) return 12;
+      if (count <= 24) return 10;
+      return 8;
+    }
+
+    function drawWheel() {
+      const names = getNames();
+      const count = names.length > 0 ? names.length : 7;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const arc = (2 * Math.PI) / count;
+      const fontSize = getDynamicFontSize(count);
+      const maxLen = getMaxLabelLength(count);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const startAngle = i * arc;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        let colorIdx = i % SLICE_COLORS.length;
+        if (i === count - 1 && count > 1 && colorIdx === 0) colorIdx = 2;
+        ctx.fillStyle = SLICE_COLORS[colorIdx];
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = count > 16 ? 1.5 : 2;
+        ctx.stroke();
+
+        if (names.length > 0) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${fontSize}px "Hind Siliguri", sans-serif`;
+          ctx.shadowColor = 'rgba(0,0,0,0.5)';
+          ctx.shadowBlur = 4;
+
+          const text = String(names[i]);
+          const label = text.length > maxLen ? text.substring(0, maxLen - 1) + '…' : text;
+          ctx.fillText(label, radius - 26, 0);
+          ctx.restore();
+        }
+      }
+    }
+
+    function updateUI() {
+      const names = getNames();
+      const todayCount = getTodayCount();
+      const dailyLimit = getDailyLimit();
+      const lastWinner = state.lastWinner;
+      const cooldownMs = getCooldownMs();
+      const lastSpinTs = parseInt(state.lastSpinTs || 0, 10);
+
+      participantsDisplay.textContent = names.length;
+      spinsTodayDisplay.textContent = `${todayCount}/${dailyLimit}`;
+      if (!isSpinning) {
+        winnerDisplay.textContent = lastWinner ? lastWinner : '—';
+      }
+
+      if (names.length === 0) {
+        emptyNotice.style.display = 'block';
+        spinBtn.disabled = true;
+        statusText.textContent = 'অ্যাডমিন প্যানেল থেকে নাম যোগ করুন';
+        cooldownDisplay.textContent = 'অপেক্ষমাণ';
+        return;
+      } else {
+        emptyNotice.style.display = 'none';
+      }
+
+      if (todayCount >= dailyLimit) {
+        spinBtn.disabled = true;
+        statusText.textContent = 'আজকের স্পিন সীমা শেষ';
+        cooldownDisplay.textContent = 'সীমা শেষ';
+        return;
+      }
+
+      const remaining = cooldownMs - (Date.now() - lastSpinTs);
+      if (cooldownMs > 0 && lastSpinTs > 0 && remaining > 0) {
+        spinBtn.disabled = true;
+        cooldownDisplay.textContent = formatRemainingTime(remaining);
+        statusText.textContent = 'পরবর্তী স্পিনের জন্য অপেক্ষা করুন';
+        startCountdown();
+      } else {
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        if (!isSpinning) {
+          spinBtn.disabled = false;
+          statusText.textContent = 'আপনি স্পিন করতে প্রস্তুত';
+        }
+        cooldownDisplay.textContent = cooldownMs > 0 ? 'প্রস্তুত' : 'সীমাহীন';
+      }
+    }
+
+    function startCountdown() {
+      if (countdownTimer) return;
+      countdownTimer = setInterval(() => {
+        const cooldownMs = getCooldownMs();
+        const lastSpinTs = parseInt(state.lastSpinTs || 0, 10);
+        const remaining = cooldownMs - (Date.now() - lastSpinTs);
+        if (remaining <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          updateUI();
+        } else {
+          cooldownDisplay.textContent = formatRemainingTime(remaining);
+        }
+      }, 1000);
+    }
+
+    function playTickSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      } catch (e) {}
+    }
+
+    async function spinWheel() {
+      const names = getNames();
+      if (isSpinning || names.length === 0) return;
+
+      const todayCount = getTodayCount();
+      const dailyLimit = getDailyLimit();
+      if (todayCount >= dailyLimit) return;
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+      statusText.textContent = 'স্পিন ঘুরছে...';
+
+      const presetWinner = String(state.presetWinner || '').trim();
+      let winnerIndex = -1;
+      if (presetWinner) {
+        winnerIndex = names.findIndex(n => n.toLowerCase() === presetWinner.toLowerCase());
+      }
+      if (winnerIndex === -1) {
+        winnerIndex = Math.floor(Math.random() * names.length);
+      }
+
+      const sliceAngle = 360 / names.length;
+      const targetAngleInWheel = (winnerIndex * sliceAngle) + (sliceAngle / 2);
+      const pointerAngle = 180;
+      const desiredMod = (pointerAngle - targetAngleInWheel + 360) % 360;
+
+      const currentMod = currentRotation % 360;
+      let delta = desiredMod - currentMod;
+      if (delta < 0) delta += 360;
+
+      const extraSpins = 360 * (6 + Math.floor(Math.random() * 2));
+      currentRotation += extraSpins + delta;
+
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+      playTickSound();
+
+      setTimeout(async () => {
+        const winnerName = String(names[winnerIndex]);
+        const newCount = getTodayCount() + 1;
+        const nowTs = Date.now();
+        const todayStr = getTodayString();
+
+        try {
+          await fetch(`${DB_BASE_URL}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              todayDate: todayStr,
+              todayCount: newCount,
+              lastSpinTs: nowTs,
+              lastWinner: winnerName
+            })
+          });
+        } catch (err) {
+          console.error('Firebase REST update error:', err);
+        }
+
+        state.todayDate = todayStr;
+        state.todayCount = newCount;
+        state.lastSpinTs = nowTs;
+        state.lastWinner = winnerName;
+        isSpinning = false;
+
+        winnerDisplay.textContent = winnerName;
+        winnerDisplay.classList.remove('pop');
+        void winnerDisplay.offsetWidth;
+        winnerDisplay.classList.add('pop');
+
+        statusText.textContent = `অভিনন্দন! বিজয়ী: ${winnerName}`;
+        updateUI();
+      }, 5600);
+    }
+
+    spinBtn.addEventListener('click', spinWheel);
+
+    async function pollFirebase() {
+      if (isSpinning) return;
+      try {
+        const res = await fetch(`${DB_BASE_URL}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) || {};
+        state = {
+          names: data.names || [],
+          presetWinner: data.presetWinner || '',
+          cooldownMins: data.cooldownMins !== undefined ? data.cooldownMins : 0,
+          dailyLimit: data.dailyLimit !== undefined ? data.dailyLimit : 20,
+          lastSpinTs: data.lastSpinTs || 0,
+          todayCount: data.todayCount || 0,
+          todayDate: data.todayDate || '',
+          lastWinner: data.lastWinner || ''
+        };
+        drawWheel();
+        updateUI();
+      } catch (err) {
+        statusText.textContent = 'ডাটাবেস সংযোগে সমস্যা হয়েছে';
+      }
+    }
+
+    drawWheel();
+    pollFirebase();
+    setInterval(pollFirebase, 3000);
+  </script>
+</body>
+</html>
